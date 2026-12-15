@@ -101,17 +101,24 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         selectedPreset.heightPx
       );
 
+     const landscapeCols = Math.floor(1800 / selectedPreset.widthPx);
+      const landscapeRows = Math.floor(1200 / selectedPreset.heightPx);
+      const portraitCols = Math.floor(1200 / selectedPreset.widthPx);
+      const portraitRows = Math.floor(1800 / selectedPreset.heightPx);
+
+      const usePortrait = portraitCols * portraitRows > landscapeCols * landscapeRows;
+
       const sheet = document.createElement("canvas");
-      sheet.width = 1800;
-      sheet.height = 1200;
+      sheet.width = usePortrait ? 1200 : 1800;
+      sheet.height = usePortrait ? 1800 : 1200;
       const ctx = sheet.getContext("2d");
       if (!ctx) return;
 
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, sheet.width, sheet.height);
 
-      const cols = Math.floor(sheet.width / selectedPreset.widthPx);
-      const rows = Math.floor(sheet.height / selectedPreset.heightPx);
+      const cols = usePortrait ? portraitCols : landscapeCols;
+      const rows = usePortrait ? portraitRows : landscapeRows;
       const gapX =
         cols > 1
           ? Math.min(24, Math.floor((sheet.width - cols * selectedPreset.widthPx) / (cols + 1)))

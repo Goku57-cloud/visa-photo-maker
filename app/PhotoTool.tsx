@@ -424,7 +424,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
       </div>
       <footer className="mt-16 border-t bg-white py-8 text-center text-sm text-slate-500">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
-          <p>© {new Date().getFullYear()} VisaPhotoMaker. All rights reserved.</p>
+          <p>© 2026 VisaPhotoMaker. All rights reserved.</p>
           <div className="flex gap-6">
             <Link href="/about" className="hover:text-slate-900">
               About & Contact

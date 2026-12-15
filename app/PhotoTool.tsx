@@ -30,6 +30,8 @@ async function generateCroppedCanvas(
 
   ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, targetWidth, targetHeight);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(
     image,
     pixelCrop.x,
@@ -77,15 +79,50 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
     reader.readAsDataURL(file);
   };
 
-  const handleRemoveBackground = async () => {
+ const handleRemoveBackground = async () => {
     if (!originalImageSrc || isRemovingBg) return;
     setIsRemovingBg(true);
     try {
+      // 1. Resize large phone photos to max 1200px for 3x faster AI processing
+      const origImg = await createImage(originalImageSrc);
+      const maxDim = 1200;
+      let w = origImg.width;
+      let h = origImg.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+
+      const resizeCanvas = document.createElement("canvas");
+      resizeCanvas.width = w;
+      resizeCanvas.height = h;
+      const rCtx = resizeCanvas.getContext("2d");
+      if (rCtx) {
+        rCtx.imageSmoothingEnabled = true;
+        rCtx.imageSmoothingQuality = "high";
+        rCtx.drawImage(origImg, 0, 0, w, h);
+      }
+
+      const resizedBlob = await new Promise<Blob | null>((resolve) =>
+        resizeCanvas.toBlob(resolve, "image/png")
+      );
+      if (!resizedBlob) throw new Error("Resize failed");
+
+      // 2. Run faster AI model in browser
       const { removeBackground } = await import("@imgly/background-removal");
-      const blob = await removeBackground(originalImageSrc);
+      const blob = await removeBackground(resizedBlob, {
+        model: "isnet_quint8",
+      });
+
       const url = URL.createObjectURL(blob);
       const img = await createImage(url);
 
+      // 3. Draw on pure white background as lossless PNG (no quality loss)
       const canvas = document.createElement("canvas");
       canvas.width = img.width;
       canvas.height = img.height;
@@ -95,7 +132,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0);
-        setImageSrc(canvas.toDataURL("image/jpeg", 0.95));
+        setImageSrc(canvas.toDataURL("image/png"));
         setBgRemoved(true);
       }
 

@@ -177,21 +177,28 @@ export default function Home() {
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, sheet.width, sheet.height);
 
-      const gap = 30;
-      const cols = Math.floor((sheet.width - gap) / (selectedPreset.widthPx + gap));
-      const rows = Math.floor((sheet.height - gap) / (selectedPreset.heightPx + gap));
+      const cols = Math.floor(sheet.width / selectedPreset.widthPx);
+      const rows = Math.floor(sheet.height / selectedPreset.heightPx);
+      const gapX =
+        cols > 1
+          ? Math.min(24, Math.floor((sheet.width - cols * selectedPreset.widthPx) / (cols + 1)))
+          : 0;
+      const gapY =
+        rows > 1
+          ? Math.min(24, Math.floor((sheet.height - rows * selectedPreset.heightPx) / (rows + 1)))
+          : 0;
 
-      const totalW = cols * selectedPreset.widthPx + (cols - 1) * gap;
-      const totalH = rows * selectedPreset.heightPx + (rows - 1) * gap;
+      const totalW = cols * selectedPreset.widthPx + (cols - 1) * gapX;
+      const totalH = rows * selectedPreset.heightPx + (rows - 1) * gapY;
       const startX = (sheet.width - totalW) / 2;
       const startY = (sheet.height - totalH) / 2;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = startX + c * (selectedPreset.widthPx + gap);
-          const y = startY + r * (selectedPreset.heightPx + gap);
+          const x = startX + c * (selectedPreset.widthPx + gapX);
+          const y = startY + r * (selectedPreset.heightPx + gapY);
           ctx.drawImage(singleCanvas, x, y);
-          ctx.strokeStyle = "#CBD5E1";
+          ctx.strokeStyle = "#94A3B8";
           ctx.lineWidth = 2;
           ctx.strokeRect(x, y, selectedPreset.widthPx, selectedPreset.heightPx);
         }

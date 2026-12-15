@@ -49,11 +49,14 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
   const [selectedPreset, setSelectedPreset] = useState<PhotoPreset>(
     initialPreset || PRESETS[0]
   );
+  const [originalImageSrc, setOriginalImageSrc] = useState<string | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isRemovingBg, setIsRemovingBg] = useState(false);
+  const [bgRemoved, setBgRemoved] = useState(false);
 
   const onCropComplete = useCallback((_: Area, croppedPixels: Area) => {
     setCroppedAreaPixels(croppedPixels);
@@ -64,11 +67,51 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      setImageSrc(reader.result as string);
+      const result = reader.result as string;
+      setOriginalImageSrc(result);
+      setImageSrc(result);
+      setBgRemoved(false);
       setCrop({ x: 0, y: 0 });
       setZoom(1);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleRemoveBackground = async () => {
+    if (!originalImageSrc || isRemovingBg) return;
+    setIsRemovingBg(true);
+    try {
+      const { removeBackground } = await import("@imgly/background-removal");
+      const blob = await removeBackground(originalImageSrc);
+      const url = URL.createObjectURL(blob);
+      const img = await createImage(url);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d");
+
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        setImageSrc(canvas.toDataURL("image/jpeg", 0.95));
+        setBgRemoved(true);
+      }
+
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Background removal failed:", error);
+      alert("Background removal failed. Please try a clearer photo.");
+    } finally {
+      setIsRemovingBg(false);
+    }
+  };
+
+  const handleResetBackground = () => {
+    if (!originalImageSrc) return;
+    setImageSrc(originalImageSrc);
+    setBgRemoved(false);
   };
 
   const downloadSinglePhoto = async () => {
@@ -101,7 +144,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         selectedPreset.heightPx
       );
 
-     const landscapeCols = Math.floor(1800 / selectedPreset.widthPx);
+      const landscapeCols = Math.floor(1800 / selectedPreset.widthPx);
       const landscapeRows = Math.floor(1200 / selectedPreset.heightPx);
       const portraitCols = Math.floor(1200 / selectedPreset.widthPx);
       const portraitRows = Math.floor(1800 / selectedPreset.heightPx);
@@ -219,8 +262,35 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             {imageSrc && (
               <>
                 <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    3. Clean White Background (Optional)
+                  </label>
+                  {!bgRemoved ? (
+                    <button
+                      onClick={handleRemoveBackground}
+                      disabled={isRemovingBg}
+                      className="w-full rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60"
+                    >
+                      {isRemovingBg
+                        ? "AI Removing Background... (takes ~10s first time)"
+                        : "✨ Make Background Pure White (Free AI)"}
+                    </button>
+                  ) : (
+                    <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                      <span>✓ Pure white background applied</span>
+                      <button
+                        onClick={handleResetBackground}
+                        className="font-semibold text-slate-600 underline hover:text-slate-900"
+                      >
+                        Undo
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div>
                   <label className="mb-1 flex justify-between text-sm font-semibold text-slate-700">
-                    <span>3. Zoom & Position</span>
+                    <span>4. Zoom & Position</span>
                     <span className="text-xs font-normal text-slate-500">
                       {zoom.toFixed(1)}x
                     </span>
@@ -239,14 +309,14 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                 <div className="space-y-3 pt-2">
                   <button
                     onClick={downloadSinglePhoto}
-                    disabled={isProcessing}
+                    disabled={isProcessing || isRemovingBg}
                     className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
                   >
                     Download Digital Photo (Free)
                   </button>
                   <button
                     onClick={downloadPrintableSheet}
-                    disabled={isProcessing}
+                    disabled={isProcessing || isRemovingBg}
                     className="w-full rounded-xl border-2 border-slate-900 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
                   >
                     Download 4x6 Printable Sheet (HD)
@@ -297,7 +367,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
           </ul>
         </section>
 
-        {/* Internal Links to All Country Pages (Helps Google Index All Pages) */}
+        {/* Internal Links to All Country Pages */}
         <section className="mt-10">
           <h2 className="mb-4 text-lg font-bold text-slate-900">
             Supported Countries & Visa Photo Tools

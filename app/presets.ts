@@ -1,4 +1,4 @@
-export type Preset = {
+export type PhotoPreset = {
   id: string;
   slug: string;
   name: string;
@@ -11,7 +11,7 @@ export type Preset = {
   rules: string[];
 };
 
-export const PRESETS: Preset[] = [
+export const PRESETS: PhotoPreset[] = [
   {
     id: "us-passport",
     slug: "us-passport-photo",

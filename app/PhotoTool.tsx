@@ -403,7 +403,62 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             ))}
           </ul>
         </section>
+{/* Step-by-Step Guide & FAQ (SEO + AdSense Content) */}
+        <section className="mt-10 rounded-2xl border bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-bold text-slate-900">
+            How to Make a {selectedPreset.name} Photo at Home
+          </h2>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600">
+            <li>
+              <strong>Take a clear photo:</strong> Stand in front of a well-lit wall and look
+              straight at the camera with a neutral expression.
+            </li>
+            <li>
+              <strong>Upload &amp; clean background:</strong> Upload your image above and click{" "}
+              <em>Make Background Pure White</em> if you need our free AI to remove a busy
+              background.
+            </li>
+            <li>
+              <strong>Crop &amp; download:</strong> Align your face inside the green oval guide,
+              then download either the single digital file for online portals or the 4x6 printable
+              sheet for cheap studio printing.
+            </li>
+          </ol>
 
+          <h2 className="mt-8 text-xl font-bold text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <div className="mt-4 space-y-4 text-sm text-slate-600">
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                Is my photo uploaded to any server?
+              </h3>
+              <p className="mt-1">
+                No. All cropping, resizing, and AI background removal run 100% locally inside your
+                browser. Your photo never leaves your device.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                How do I print the 4x6 photo sheet?
+              </h3>
+              <p className="mt-1">
+                Save the 4x6 printable sheet and print it on standard 4x6 inch glossy or matte
+                photo paper at any local photo lab, CVS, Walgreens, or home printer at 100% scale
+                (do not use &ldquo;fit to page&rdquo;).
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                Is this {selectedPreset.name} photo tool completely free?
+              </h3>
+              <p className="mt-1">
+                Yes, both the digital photo download and the HD 4x6 printable sheet are 100% free
+                with no watermarks.
+              </p>
+            </div>
+          </div>
+        </section>
         {/* Internal Links to All Country Pages */}
         <section className="mt-10">
           <h2 className="mb-4 text-lg font-bold text-slate-900">

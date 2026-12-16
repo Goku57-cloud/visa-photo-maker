@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PRESETS } from "./presets";
 
-const BASE_URL = "https://visa-photo-maker-hazel.vercel.app";
+const BASE_URL = "https://cropmyid.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const countryPages = PRESETS.map((preset) => ({

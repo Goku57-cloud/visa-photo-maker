@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "About & Contact | VisaPhotoMaker",
-  description: "About VisaPhotoMaker — a fast, private, browser-based passport and visa photo tool.",
+  title: "About & Contact | CropMyID",
+  description: "About CropMyID — a fast, private, browser-based passport and visa photo tool.",
 };
 
 export default function AboutPage() {
@@ -11,11 +11,11 @@ export default function AboutPage() {
       <Link href="/" className="text-sm font-medium text-blue-600 hover:underline">
         ← Back to Photo Maker
       </Link>
-      <h1 className="mt-4 text-3xl font-bold text-slate-900">About VisaPhotoMaker</h1>
+      <h1 className="mt-4 text-3xl font-bold text-slate-900">About CropMyID</h1>
 
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-700">
         <p>
-          <strong>VisaPhotoMaker</strong> was built to make creating compliant passport, visa,
+          <strong>CropMyID</strong> was built to make creating compliant passport, visa,
           and ID photos simple, fast, and 100% private — without paying expensive studio fees.
         </p>
         <p>
@@ -28,10 +28,10 @@ export default function AboutPage() {
         <p>
           Have a country size request, feedback, or bug report? Reach out to us at:{" "}
           <a
-            href="mailto:support@visaphotomaker.com"
+            href="mailto:support@CropMyID.com"
             className="font-medium text-blue-600 hover:underline"
           >
-            support@visaphotomaker.com
+            support@CropMyID.com
           </a>
         </p>
       </div>

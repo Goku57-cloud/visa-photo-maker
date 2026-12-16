@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms of Service | VisaPhotoMaker",
-  description: "Terms of Service for using VisaPhotoMaker online passport and visa photo tool.",
+  title: "Terms of Service | CropMyID",
+  description: "Terms of Service for using CropMyID online passport and visa photo tool.",
 };
 
 export default function TermsPage() {
@@ -16,12 +16,12 @@ export default function TermsPage() {
 
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-700">
         <p>
-          By accessing and using <strong>VisaPhotoMaker</strong>, you agree to the following
+          By accessing and using <strong>CropMyID</strong>, you agree to the following
           terms and conditions.
         </p>
         <h2 className="pt-2 text-lg font-semibold text-slate-900">1. Free Utility Service</h2>
         <p>
-          VisaPhotoMaker is provided as a free online tool to help users crop, resize, and
+          CropMyID is provided as a free online tool to help users crop, resize, and
           prepare passport and visa photos according to standard country specifications.
         </p>
         <h2 className="pt-2 text-lg font-semibold text-slate-900">2. Official Compliance</h2>

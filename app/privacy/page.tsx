@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | VisaPhotoMaker",
-  description: "Learn how VisaPhotoMaker protects your privacy. All photos are processed locally in your browser.",
+  title: "Privacy Policy | CropMyID",
+  description: "Learn how CropMyID protects your privacy. All photos are processed locally in your browser.",
 };
 
 export default function PrivacyPage() {
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
 
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-700">
         <p>
-          At <strong>VisaPhotoMaker</strong>, your privacy is our top priority. Unlike
+          At <strong>CropMyID</strong>, your privacy is our top priority. Unlike
           traditional online photo editors, all image cropping, resizing, and AI background
           removal happen <strong>100% locally inside your web browser</strong>.
         </p>

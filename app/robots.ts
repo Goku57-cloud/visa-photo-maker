@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://visa-photo-maker-hazel.vercel.app/sitemap.xml",
+    sitemap: "https://cropmyid.com/sitemap.xml",
   };
 }

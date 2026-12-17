@@ -237,11 +237,67 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="rounded-lg bg-blue-600 px-2.5 py-1 text-sm font-bold text-white">
-              ID
+          <Link href="/" className="flex items-center gap-2.5">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="none"
+              className="h-8 w-8 shrink-0"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="headerBgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#06B6D4" />
+                  <stop offset="100%" stopColor="#2563EB" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="14" fill="url(#headerBgGrad)" />
+              <path
+                d="M44 13H24C17.925 13 13 17.925 13 24V40C13 46.075 17.925 51 24 51H44"
+                stroke="#FFFFFF"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M44 13H51V22"
+                stroke="#FFFFFF"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M44 51H51V42"
+                stroke="#FFFFFF"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M39 18.5H45.5V25"
+                stroke="#F97316"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <rect
+                x="22"
+                y="21"
+                width="20"
+                height="23"
+                rx="3.5"
+                stroke="#FFFFFF"
+                strokeWidth="2.6"
+              />
+              <rect x="29" y="18.5" width="6" height="4" rx="1.2" fill="#FFFFFF" />
+              <circle cx="32" cy="29.5" r="3.2" fill="#FFFFFF" />
+              <path
+                d="M25.8 40.5C26.4 36.8 28.8 35 32 35C35.2 35 37.6 36.8 38.2 40.5"
+                fill="#FFFFFF"
+              />
+            </svg>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">
+              CropMy<span className="text-blue-600">ID</span>
             </span>
-            <span className="text-lg font-bold tracking-tight">CropMyID</span>
           </Link>
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
             100% Private • Runs in Browser

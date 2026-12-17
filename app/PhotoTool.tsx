@@ -79,7 +79,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
     reader.readAsDataURL(file);
   };
 
- const handleRemoveBackground = async () => {
+  const handleRemoveBackground = async () => {
     if (!originalImageSrc || isRemovingBg) return;
     setIsRemovingBg(true);
     try {
@@ -234,7 +234,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-2">
@@ -249,7 +249,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             {initialPreset ? initialPreset.title : "Free Passport & Visa Photo Maker"}
@@ -264,10 +264,15 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         <div className="grid gap-6 md:grid-cols-12">
           <div className="space-y-5 rounded-2xl border bg-white p-6 shadow-sm md:col-span-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label
+                htmlFor="preset-select"
+                className="mb-2 block text-sm font-semibold text-slate-700"
+              >
                 1. Select Country / Document
               </label>
               <select
+                id="preset-select"
+                aria-label="Select Country or Document"
                 value={selectedPreset.id}
                 onChange={(e) => {
                   const found = PRESETS.find((p) => p.id === e.target.value);
@@ -285,10 +290,15 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label
+                htmlFor="photo-upload"
+                className="mb-2 block text-sm font-semibold text-slate-700"
+              >
                 2. Upload Your Photo
               </label>
               <input
+                id="photo-upload"
+                aria-label="Upload Your Photo"
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
@@ -299,11 +309,12 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             {imageSrc && (
               <>
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <p className="mb-2 block text-sm font-semibold text-slate-700">
                     3. Clean White Background (Optional)
-                  </label>
+                  </p>
                   {!bgRemoved ? (
                     <button
+                      type="button"
                       onClick={handleRemoveBackground}
                       disabled={isRemovingBg}
                       className="w-full rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60"
@@ -316,6 +327,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                     <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
                       <span>✓ Pure white background applied</span>
                       <button
+                        type="button"
                         onClick={handleResetBackground}
                         className="font-semibold text-slate-600 underline hover:text-slate-900"
                       >
@@ -326,13 +338,18 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                 </div>
 
                 <div>
-                  <label className="mb-1 flex justify-between text-sm font-semibold text-slate-700">
+                  <label
+                    htmlFor="zoom-slider"
+                    className="mb-1 flex justify-between text-sm font-semibold text-slate-700"
+                  >
                     <span>4. Zoom & Position</span>
                     <span className="text-xs font-normal text-slate-500">
                       {zoom.toFixed(1)}x
                     </span>
                   </label>
                   <input
+                    id="zoom-slider"
+                    aria-label="Zoom and Position"
                     type="range"
                     min={1}
                     max={3}
@@ -345,6 +362,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
 
                 <div className="space-y-3 pt-2">
                   <button
+                    type="button"
                     onClick={downloadSinglePhoto}
                     disabled={isProcessing || isRemovingBg}
                     className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
@@ -352,6 +370,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                     Download Digital Photo (Free)
                   </button>
                   <button
+                    type="button"
                     onClick={downloadPrintableSheet}
                     disabled={isProcessing || isRemovingBg}
                     className="w-full rounded-xl border-2 border-slate-900 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
@@ -403,7 +422,8 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             ))}
           </ul>
         </section>
-{/* Step-by-Step Guide & FAQ (SEO + AdSense Content) */}
+
+        {/* Step-by-Step Guide & FAQ (SEO + AdSense Content) */}
         <section className="mt-10 rounded-2xl border bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-slate-900">
             How to Make a {selectedPreset.name} Photo at Home
@@ -459,10 +479,11 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             </div>
           </div>
         </section>
+
         {/* Internal Links to All Country Pages */}
         <section className="mt-10">
           <h2 className="mb-4 text-lg font-bold text-slate-900">
-            Supported Countries & Visa Photo Tools
+            Supported Countries &amp; Visa Photo Tools
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {PRESETS.map((p) => (
@@ -476,13 +497,14 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             ))}
           </div>
         </section>
-      </div>
+      </main>
+
       <footer className="mt-16 border-t bg-white py-8 text-center text-sm text-slate-500">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
           <p>© 2026 CropMyID. All rights reserved.</p>
           <div className="flex gap-6">
             <Link href="/about" className="hover:text-slate-900">
-              About & Contact
+              About &amp; Contact
             </Link>
             <Link href="/privacy" className="hover:text-slate-900">
               Privacy Policy
@@ -493,6 +515,6 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

@@ -9,6 +9,8 @@ export type PhotoPreset = {
   aspect: number;
   note: string;
   rules: string[];
+  defaultMaxKb?: number;
+  isSignature?: boolean;
 };
 
 export const PRESETS: PhotoPreset[] = [
@@ -522,6 +524,109 @@ export const PRESETS: PhotoPreset[] = [
       "Exact 2x2 inch (600x600 px) square format.",
       "Pure white or off-white background.",
       "No eyeglasses allowed; taken within the last 6 months.",
+    ],
+  },
+  {
+    id: "ssc-exam-photo",
+    slug: "ssc-photo-resize-20kb-50kb",
+    name: "SSC Exam Photo — CGL, CHSL, GD (20–50 KB)",
+    title: "Free SSC Exam Photo Resizer (3.5x4.5cm, 20KB to 50KB)",
+    description: "Resize and compress your photo to 3.5cm x 4.5cm under 50KB for SSC CGL, CHSL, MTS, and GD online forms.",
+    widthPx: 413,
+    heightPx: 531,
+    aspect: 413 / 531,
+    defaultMaxKb: 50,
+    note: "SSC official size: 3.5x4.5 cm (JPEG, 20KB–50KB). Auto-compressed under 50KB.",
+    rules: [
+      "Dimensions must be 3.5 cm wide x 4.5 cm high.",
+      "File size must be between 20 KB and 50 KB in JPEG format.",
+      "Plain light/white background; no cap or spectacles allowed.",
+    ],
+  },
+  {
+    id: "rrb-exam-photo",
+    slug: "rrb-railway-photo-resize",
+    name: "RRB Railway Exam Photo (35x45mm, 20–50 KB)",
+    title: "Free RRB Railway Exam Photo Resizer (NTPC, Group D, ALP)",
+    description: "Crop and compress your photo to exact 35x45mm under 50KB for RRB NTPC, Group D, ALP, and Technician forms.",
+    widthPx: 413,
+    heightPx: 531,
+    aspect: 413 / 531,
+    defaultMaxKb: 50,
+    note: "RRB official format: 35x45mm JPEG compressed under 50KB.",
+    rules: [
+      "Standard 35mm x 45mm passport size color photograph.",
+      "Plain white background with face clearly visible (no dark glasses).",
+      "JPEG format compressed under 50 KB (or 70 KB for newer portals).",
+    ],
+  },
+  {
+    id: "tnpsc-exam-photo",
+    slug: "tnpsc-photo-resize-20kb-50kb",
+    name: "TNPSC Exam Photo (35x45mm, 20–50 KB)",
+    title: "Free TNPSC Exam Photo Resizer (Group 1, 2, 4 — Under 50KB)",
+    description: "Make compliant 3.5x4.5cm TNPSC OTR and exam application photos compressed between 20KB and 50KB.",
+    widthPx: 413,
+    heightPx: 531,
+    aspect: 413 / 531,
+    defaultMaxKb: 50,
+    note: "TNPSC OTR standard: 3.5x4.5 cm JPEG under 50KB.",
+    rules: [
+      "Size 3.5 cm x 4.5 cm with plain white or light background.",
+      "File size between 20 KB and 50 KB in JPG/JPEG format.",
+      "Recent clear front-facing photo without shadows.",
+    ],
+  },
+  {
+    id: "upsc-exam-photo",
+    slug: "upsc-photo-resize",
+    name: "UPSC Exam Photo — CSE, NDA, CDS (Square)",
+    title: "Free UPSC Exam Photo Resizer (500x500 px, Under 100KB)",
+    description: "Resize your photo to compliant UPSC OTR dimensions (350x350 to 1000x1000 px) under 100KB in seconds.",
+    widthPx: 500,
+    heightPx: 500,
+    aspect: 1,
+    defaultMaxKb: 100,
+    note: "UPSC OTR compliant 500x500 px square JPEG (20KB–300KB limit).",
+    rules: [
+      "Square dimensions between 350x350 px and 1000x1000 px (500x500 px default).",
+      "File size between 20 KB and 300 KB in JPG format.",
+      "Face must occupy about 3/4th of the photo area on a plain background.",
+    ],
+  },
+  {
+    id: "neet-exam-photo",
+    slug: "neet-photo-resize",
+    name: "NEET UG Passport Photo (35x45mm, Under 100KB)",
+    title: "Free NEET UG Passport Photo Resizer (10KB to 200KB)",
+    description: "Crop and compress your NEET UG application passport photo to 3.5x4.5cm with pure white background.",
+    widthPx: 413,
+    heightPx: 531,
+    aspect: 413 / 531,
+    defaultMaxKb: 100,
+    note: "NTA NEET format: 3.5x4.5 cm JPEG with white background (10KB–200KB).",
+    rules: [
+      "80% face coverage with ears clearly visible against a white background.",
+      "File size between 10 KB and 200 KB in JPG format.",
+      "No mask, cap, or tinted glasses.",
+    ],
+  },
+  {
+    id: "exam-signature",
+    slug: "signature-resize-10kb-20kb",
+    name: "Exam Signature Resizer — SSC, RRB, PAN, IBPS (10–20 KB)",
+    title: "Free Exam Signature Resizer (10KB to 20KB — SSC, RRB, PAN, TNPSC)",
+    description: "Crop and compress your scanned signature on white paper to exact 10KB–20KB JPEG for Indian govt exams and PAN card.",
+    widthPx: 400,
+    heightPx: 200,
+    aspect: 2,
+    defaultMaxKb: 20,
+    isSignature: true,
+    note: "Standard 2:1 signature box (4x2 cm) auto-compressed under 20KB.",
+    rules: [
+      "Sign with black or blue ink pen on plain white unruled paper.",
+      "Crop tightly around the signature with even white margins.",
+      "Auto-compressed under 20 KB JPEG for SSC, RRB, TNPSC, IBPS, and PAN portals.",
     ],
   },
 ];

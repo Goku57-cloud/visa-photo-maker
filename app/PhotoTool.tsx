@@ -47,10 +47,79 @@ async function generateCroppedCanvas(
   return canvas;
 }
 
+function getDataUrlSizeKb(dataUrl: string): number {
+  const base64 = dataUrl.split(",")[1] || "";
+  const bytes = Math.ceil((base64.length * 3) / 4);
+  return bytes / 1024;
+}
+
+function compressCanvasToMaxKb(
+  sourceCanvas: HTMLCanvasElement,
+  maxKb: number
+): { dataUrl: string; sizeKb: number } {
+  if (!maxKb || maxKb <= 0) {
+    const dataUrl = sourceCanvas.toDataURL("image/jpeg", 0.95);
+    return { dataUrl, sizeKb: getDataUrlSizeKb(dataUrl) };
+  }
+
+  const initialUrl = sourceCanvas.toDataURL("image/jpeg", 0.92);
+  const initialKb = getDataUrlSizeKb(initialUrl);
+  if (initialKb <= maxKb) {
+    return { dataUrl: initialUrl, sizeKb: initialKb };
+  }
+
+  let minQ = 0.1;
+  let maxQ = 0.92;
+  let bestUrl = initialUrl;
+  let bestKb = initialKb;
+
+  for (let i = 0; i < 8; i++) {
+    const midQ = (minQ + maxQ) / 2;
+    const candidate = sourceCanvas.toDataURL("image/jpeg", midQ);
+    const candidateKb = getDataUrlSizeKb(candidate);
+    if (candidateKb <= maxKb) {
+      bestUrl = candidate;
+      bestKb = candidateKb;
+      minQ = midQ;
+    } else {
+      maxQ = midQ;
+    }
+  }
+
+  if (bestKb <= maxKb) {
+    return { dataUrl: bestUrl, sizeKb: bestKb };
+  }
+
+  // Fallback: slightly scale down if image still exceeds very tight KB limits (e.g. 20KB)
+  let scale = 0.85;
+  while (scale >= 0.3) {
+    const tmp = document.createElement("canvas");
+    tmp.width = Math.max(120, Math.round(sourceCanvas.width * scale));
+    tmp.height = Math.max(60, Math.round(sourceCanvas.height * scale));
+    const tCtx = tmp.getContext("2d");
+    if (tCtx) {
+      tCtx.fillStyle = "#FFFFFF";
+      tCtx.fillRect(0, 0, tmp.width, tmp.height);
+      tCtx.imageSmoothingEnabled = true;
+      tCtx.imageSmoothingQuality = "high";
+      tCtx.drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
+      const candidate = tmp.toDataURL("image/jpeg", 0.72);
+      const candidateKb = getDataUrlSizeKb(candidate);
+      if (candidateKb <= maxKb) {
+        return { dataUrl: candidate, sizeKb: candidateKb };
+      }
+    }
+    scale -= 0.15;
+  }
+
+  return { dataUrl: bestUrl, sizeKb: bestKb };
+}
+
 export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPreset }) {
-  const [selectedPreset, setSelectedPreset] = useState<PhotoPreset>(
-    initialPreset || PRESETS[0]
-  );
+  const defaultPreset = initialPreset || PRESETS[0];
+  const [selectedPreset, setSelectedPreset] = useState<PhotoPreset>(defaultPreset);
+  const [maxKb, setMaxKb] = useState<number>(defaultPreset.defaultMaxKb || 0);
+  const [lastDownloadKb, setLastDownloadKb] = useState<number | null>(null);
   const [originalImageSrc, setOriginalImageSrc] = useState<string | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -73,6 +142,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
       setOriginalImageSrc(result);
       setImageSrc(result);
       setBgRemoved(false);
+      setLastDownloadKb(null);
       setCrop({ x: 0, y: 0 });
       setZoom(1);
     };
@@ -83,7 +153,6 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
     if (!originalImageSrc || isRemovingBg) return;
     setIsRemovingBg(true);
     try {
-      // 1. Resize large phone photos to max 1200px for 3x faster AI processing
       const origImg = await createImage(originalImageSrc);
       const maxDim = 1200;
       let w = origImg.width;
@@ -113,7 +182,6 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
       );
       if (!resizedBlob) throw new Error("Resize failed");
 
-      // 2. Run faster AI model in browser
       const { removeBackground } = await import("@imgly/background-removal");
       const blob = await removeBackground(resizedBlob, {
         model: "isnet_quint8",
@@ -122,7 +190,6 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
       const url = URL.createObjectURL(blob);
       const img = await createImage(url);
 
-      // 3. Draw on pure white background as lossless PNG (no quality loss)
       const canvas = document.createElement("canvas");
       canvas.width = img.width;
       canvas.height = img.height;
@@ -161,9 +228,14 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         selectedPreset.widthPx,
         selectedPreset.heightPx
       );
+      const { dataUrl, sizeKb } = compressCanvasToMaxKb(canvas, maxKb);
+      setLastDownloadKb(sizeKb);
+
       const link = document.createElement("a");
-      link.download = `${selectedPreset.id}-digital.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 0.95);
+      link.download = maxKb
+        ? `${selectedPreset.id}-under-${maxKb}kb.jpg`
+        : `${selectedPreset.id}-digital.jpg`;
+      link.href = dataUrl;
       link.click();
     } finally {
       setIsProcessing(false);
@@ -308,12 +380,12 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
       <main className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            {initialPreset ? initialPreset.title : "Free Passport & Visa Photo Maker"}
+            {initialPreset ? initialPreset.title : "Free Passport, Visa & Exam Photo Maker"}
           </h1>
           <p className="mt-2 text-slate-600">
             {initialPreset
               ? initialPreset.description
-              : "Crop your photo to exact official dimensions in seconds. Your photo never leaves your device."}
+              : "Crop and compress your photo or signature to exact official dimensions & KB limits in seconds. Your photo never leaves your device."}
           </p>
         </div>
 
@@ -324,15 +396,19 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                 htmlFor="preset-select"
                 className="mb-2 block text-sm font-semibold text-slate-700"
               >
-                1. Select Country / Document
+                1. Select Country / Exam / Document
               </label>
               <select
                 id="preset-select"
-                aria-label="Select Country or Document"
+                aria-label="Select Country, Exam, or Document"
                 value={selectedPreset.id}
                 onChange={(e) => {
                   const found = PRESETS.find((p) => p.id === e.target.value);
-                  if (found) setSelectedPreset(found);
+                  if (found) {
+                    setSelectedPreset(found);
+                    setMaxKb(found.defaultMaxKb || 0);
+                    setLastDownloadKb(null);
+                  }
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-blue-500 focus:outline-none"
               >
@@ -350,11 +426,11 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                 htmlFor="photo-upload"
                 className="mb-2 block text-sm font-semibold text-slate-700"
               >
-                2. Upload Your Photo
+                2. Upload Your {selectedPreset.isSignature ? "Signature" : "Photo"}
               </label>
               <input
                 id="photo-upload"
-                aria-label="Upload Your Photo"
+                aria-label="Upload Your Photo or Signature"
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
@@ -364,41 +440,43 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
 
             {imageSrc && (
               <>
-                <div>
-                  <p className="mb-2 block text-sm font-semibold text-slate-700">
-                    3. Clean White Background (Optional)
-                  </p>
-                  {!bgRemoved ? (
-                    <button
-                      type="button"
-                      onClick={handleRemoveBackground}
-                      disabled={isRemovingBg}
-                      className="w-full rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60"
-                    >
-                      {isRemovingBg
-                        ? "AI Removing Background... (takes ~10s first time)"
-                        : "✨ Make Background Pure White (Free AI)"}
-                    </button>
-                  ) : (
-                    <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
-                      <span>✓ Pure white background applied</span>
+                {!selectedPreset.isSignature && (
+                  <div>
+                    <p className="mb-2 block text-sm font-semibold text-slate-700">
+                      3. Clean White Background (Optional)
+                    </p>
+                    {!bgRemoved ? (
                       <button
                         type="button"
-                        onClick={handleResetBackground}
-                        className="font-semibold text-slate-600 underline hover:text-slate-900"
+                        onClick={handleRemoveBackground}
+                        disabled={isRemovingBg}
+                        className="w-full rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60"
                       >
-                        Undo
+                        {isRemovingBg
+                          ? "AI Removing Background... (takes ~10s first time)"
+                          : "✨ Make Background Pure White (Free AI)"}
                       </button>
-                    </div>
-                  )}
-                </div>
+                    ) : (
+                      <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                        <span>✓ Pure white background applied</span>
+                        <button
+                          type="button"
+                          onClick={handleResetBackground}
+                          className="font-semibold text-slate-600 underline hover:text-slate-900"
+                        >
+                          Undo
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <label
                     htmlFor="zoom-slider"
                     className="mb-1 flex justify-between text-sm font-semibold text-slate-700"
                   >
-                    <span>4. Zoom & Position</span>
+                    <span>{selectedPreset.isSignature ? "3" : "4"}. Zoom &amp; Position</span>
                     <span className="text-xs font-normal text-slate-500">
                       {zoom.toFixed(1)}x
                     </span>
@@ -416,6 +494,31 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                   />
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="max-kb-select"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    {selectedPreset.isSignature ? "4" : "5"}. Target File Size (For Online Portals)
+                  </label>
+                  <select
+                    id="max-kb-select"
+                    aria-label="Target Maximum File Size in KB"
+                    value={maxKb}
+                    onChange={(e) => {
+                      setMaxKb(Number(e.target.value));
+                      setLastDownloadKb(null);
+                    }}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value={0}>Original HD (No Size Limit)</option>
+                    <option value={20}>Under 20 KB (Signature / Strict Portals)</option>
+                    <option value={50}>Under 50 KB (SSC / RRB / TNPSC / PAN)</option>
+                    <option value={100}>Under 100 KB (UPSC / NEET / IBPS)</option>
+                    <option value={200}>Under 200 KB (Visa / General Portals)</option>
+                  </select>
+                </div>
+
                 <div className="space-y-3 pt-2">
                   <button
                     type="button"
@@ -423,16 +526,27 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                     disabled={isProcessing || isRemovingBg}
                     className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
                   >
-                    Download Digital Photo (Free)
+                    {maxKb
+                      ? `Download Digital File (Under ${maxKb} KB)`
+                      : "Download Digital Photo (Free)"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={downloadPrintableSheet}
-                    disabled={isProcessing || isRemovingBg}
-                    className="w-full rounded-xl border-2 border-slate-900 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
-                  >
-                    Download 4x6 Printable Sheet (HD)
-                  </button>
+
+                  {lastDownloadKb !== null && (
+                    <p className="text-center text-xs font-medium text-emerald-700">
+                      ✓ Downloaded file size: {lastDownloadKb.toFixed(1)} KB
+                    </p>
+                  )}
+
+                  {!selectedPreset.isSignature && (
+                    <button
+                      type="button"
+                      onClick={downloadPrintableSheet}
+                      disabled={isProcessing || isRemovingBg}
+                      className="w-full rounded-xl border-2 border-slate-900 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                    >
+                      Download 4x6 Printable Sheet (HD)
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -451,16 +565,20 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                   onCropComplete={onCropComplete}
                 />
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-52 w-40 rounded-full border-2 border-dashed border-emerald-400/80" />
+                  {selectedPreset.isSignature ? (
+                    <div className="h-28 w-64 rounded-lg border-2 border-dashed border-emerald-400/80" />
+                  ) : (
+                    <div className="h-52 w-40 rounded-full border-2 border-dashed border-emerald-400/80" />
+                  )}
                 </div>
               </div>
             ) : (
               <div className="flex h-[420px] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
                 <p className="text-base font-semibold text-slate-700">
-                  No photo uploaded yet
+                  No {selectedPreset.isSignature ? "signature" : "photo"} uploaded yet
                 </p>
                 <p className="mt-1 max-w-xs text-sm text-slate-500">
-                  Upload a clear front-facing photo from the left panel to crop and download.
+                  Upload a clear {selectedPreset.isSignature ? "signature on white paper" : "front-facing photo"} from the left panel to crop and download.
                 </p>
               </div>
             )}
@@ -470,7 +588,7 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         {/* Official Requirements Section (SEO Content) */}
         <section className="mt-10 rounded-2xl border bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-slate-900">
-            {selectedPreset.name} — Official Photo Requirements
+            {selectedPreset.name} — Official Requirements
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
             {selectedPreset.rules.map((rule, idx) => (
@@ -482,22 +600,20 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
         {/* Step-by-Step Guide & FAQ (SEO + AdSense Content) */}
         <section className="mt-10 rounded-2xl border bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-slate-900">
-            How to Make a {selectedPreset.name} Photo at Home
+            How to Make a {selectedPreset.name} at Home
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600">
             <li>
-              <strong>Take a clear photo:</strong> Stand in front of a well-lit wall and look
-              straight at the camera with a neutral expression.
+              <strong>Take a clear photo:</strong> Stand in front of a well-lit wall (or sign on
+              plain white paper for signatures) and capture a sharp, glare-free image.
             </li>
             <li>
-              <strong>Upload &amp; clean background:</strong> Upload your image above and click{" "}
-              <em>Make Background Pure White</em> if you need our free AI to remove a busy
-              background.
+              <strong>Upload &amp; adjust:</strong> Upload your image above, use our free AI to make
+              the background pure white if needed, and align it inside the green guide.
             </li>
             <li>
-              <strong>Crop &amp; download:</strong> Align your face inside the green oval guide,
-              then download either the single digital file for online portals or the 4x6 printable
-              sheet for cheap studio printing.
+              <strong>Compress &amp; download:</strong> Choose your target KB limit (20KB, 50KB, or
+              100KB) for online portals, or download the HD 4x6 printable sheet for studio printing.
             </li>
           </ol>
 
@@ -510,8 +626,8 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
                 Is my photo uploaded to any server?
               </h3>
               <p className="mt-1">
-                No. All cropping, resizing, and AI background removal run 100% locally inside your
-                browser. Your photo never leaves your device.
+                No. All cropping, KB compression, and AI background removal run 100% locally inside
+                your browser. Your photo never leaves your device.
               </p>
             </div>
             <div>
@@ -526,20 +642,20 @@ export default function PhotoTool({ initialPreset }: { initialPreset?: PhotoPres
             </div>
             <div>
               <h3 className="font-semibold text-slate-900">
-                Is this {selectedPreset.name} photo tool completely free?
+                Is this {selectedPreset.name} tool completely free?
               </h3>
               <p className="mt-1">
-                Yes, both the digital photo download and the HD 4x6 printable sheet are 100% free
-                with no watermarks.
+                Yes, both the compressed digital download and the HD 4x6 printable sheet are 100%
+                free with no watermarks.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Internal Links to All Country Pages */}
+        {/* Internal Links to All Country & Exam Pages */}
         <section className="mt-10">
           <h2 className="mb-4 text-lg font-bold text-slate-900">
-            Supported Countries &amp; Visa Photo Tools
+            Supported Countries, Exams &amp; ID Photo Tools
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {PRESETS.map((p) => (
